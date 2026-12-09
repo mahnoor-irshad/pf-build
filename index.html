@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototype · Property Finder hiring challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
+<!--
+  STUBBED OR FAKED (keep this list honest, the reviewer will read it):
+  - nothing yet
+-->
+<style>
+:root{--red:#EA3934;--navy:#1F1948;--purple:#3A307F;--gold:#F7C55F;--lilac:#F7F7FC;--line:#E7E5F4;--text:#333;--muted:#6B6880;--good:#1F8F5A}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Open Sans",system-ui,sans-serif;color:var(--text);background:var(--lilac)}
+.banner{background:var(--navy);color:#fff;font-size:12px;text-align:center;padding:6px 10px}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;max-width:1180px;margin:0 auto;padding:24px 16px}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}}
+h1{color:var(--navy);font-size:26px;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.metric{font-size:30px;font-weight:800;color:var(--red)}
+.formula{font:13px ui-monospace,Menlo,monospace;background:var(--lilac);border-radius:8px;padding:8px;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
+/* phone */
+.phone{width:100%;max-width:390px;height:780px;border-radius:36px;border:10px solid var(--navy);background:#fff;overflow:hidden;display:flex;flex-direction:column;margin:0 auto}
+.appbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.appbar b{color:var(--red);font-weight:800}
+.screen{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.card{border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h4{margin:0 0 4px;color:var(--navy)}
+.price{font-weight:800;color:var(--navy)}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--lilac);color:var(--purple);margin:2px 4px 2px 0}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:700 14px "Open Sans",sans-serif;cursor:pointer}
+.btn.primary{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--navy)}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.tabs{display:flex;border-top:1px solid var(--line)}.tabs span{flex:1;text-align:center;padding:10px 0;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="banner">Prototype for a Property Finder hiring challenge · Mahnoor Irshad · not an official Property Finder page</div>
+<div class="wrap">
+  <section>
+    <h1 id="title">[One line: the problem and the number]</h1>
+    <p class="sub" id="subtitle">[Who it is for and what this prototype proves]</p>
+
+    <div class="panel">
+      <div class="metric" id="metric">–</div>
+      <div id="metricLabel">[Key metric name]</div>
+      <div class="formula" id="formula">[metric] = [input A] ÷ [input B]</div>
+    </div>
+
+    <div class="panel">
+      <b>Data loaded</b>
+      <p class="sub" id="dataInfo">Loading data.csv…</p>
+      <div id="preview"></div>
+    </div>
+
+    <div class="panel">
+      <b>Hypothesis</b>
+      <p>[If we do X, metric Y moves from A to B for user group Z.]</p>
+      <b>What would prove it wrong</b>
+      <p>[The result that would make me stop.]</p>
+    </div>
+  </section>
+
+  <aside>
+    <div class="phone">
+      <div class="appbar"><b>Property Finder</b><span style="font-size:12px;color:var(--muted)">Prototype</span></div>
+      <div class="screen" id="screen"></div>
+      <div class="tabs"><span>Search</span><span>Saved</span><span>Valuation</span><span>Profile</span></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+// Minimal CSV parser that handles quoted fields with commas
+function parseCSV(text){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){if(c==='"'&&text[i+1]==='"'){f+='"';i++}else if(c==='"'){q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  const head=rows.shift().map(h=>h.trim());
+  return rows.filter(r=>r.some(v=>v.trim()!=='')).map(r=>Object.fromEntries(head.map((h,k)=>[h,(r[k]??'').trim()])));
+}
+let DATA=[];
+
+// Screens: replace with the real flow. Each returns HTML; buttons use data-go="n".
+const SCREENS=[
+  ()=>`<input placeholder="Describe what you are looking for">
+       <div class="card"><h4>Listing title</h4><div class="price">AED 0 / year</div>
+       <span class="chip">1 bed</span><span class="chip">JLT</span></div>
+       <button class="btn primary" data-go="1">Next step</button>`,
+  ()=>`<div class="card"><h4>Step 2</h4><p>[What the user sees after acting]</p></div>
+       <button class="btn primary" data-go="2">Confirm</button><button class="btn ghost" data-go="0">Back</button>`,
+  ()=>`<div class="card"><h4>Done</h4><p>[Outcome state]</p></div>
+       <button class="btn ghost" data-go="0">Replay</button>`
+];
+const screen=document.getElementById('screen');
+function show(n){screen.innerHTML=SCREENS[n]();screen.scrollTop=0}
+screen.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(+b.dataset.go)});
+show(0);
+
+function computeMetric(rows){
+  // Replace with the real formula. Show inputs so the reviewer can check.
+  return {value:rows.length,label:'Rows loaded',formula:'rows = count(data.csv)'};
+}
+
+fetch('data.csv').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
+  DATA=parseCSV(t);
+  const cols=Object.keys(DATA[0]||{});
+  document.getElementById('dataInfo').textContent=DATA.length+' rows · '+cols.length+' columns';
+  document.getElementById('preview').innerHTML='<table><tr>'+cols.slice(0,6).map(c=>'<th>'+c+'</th>').join('')+'</tr>'+
+    DATA.slice(0,5).map(r=>'<tr>'+cols.slice(0,6).map(c=>'<td>'+String(r[c]).replace(/</g,'&lt;')+'</td>').join('')+'</tr>').join('')+'</table>';
+  const m=computeMetric(DATA);
+  document.getElementById('metric').textContent=m.value.toLocaleString();
+  document.getElementById('metricLabel').textContent=m.label;
+  document.getElementById('formula').textContent=m.formula;
+}).catch(()=>{document.getElementById('dataInfo').textContent='No data.csv yet. Add the challenge data to the repo root.'});
+</script>
+</body>
+</html>
