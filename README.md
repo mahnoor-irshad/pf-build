@@ -42,7 +42,8 @@ Open the live link on a phone. To run it locally, clone the repo and open `index
 | Thinking of selling | Activity, Valuations, only after claiming a home |
 | Seller view of the report, agents picked by rule | "See what it could sell for" from the selling prompt or My home |
 | PropWorth rent check and renewal check, rent vs buy, Rent in 12 | Rent switch on search results |
-| First time tips | Search results (2 steps) and the first listing you open (1 step) |
+| Rental listing page with fair rent check | Tap any rental card after switching to Rent |
+| First time tips | Search results (2 steps), rent search (1 step) and the first listing you open (1 step) |
 
 **Dubai only:** PropWorth here uses DLD sales and rental contracts, which cover Dubai. Other emirates would need their own land department data.
 

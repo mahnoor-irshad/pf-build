@@ -965,6 +965,21 @@ function showListingTip(){
     </div>`;
   P.appendChild(ob);
 }
+// One step tip, first time on rent search
+function showRentTip(){
+  if (state.obRent || state.stack.length || state.tab !== "props" || state.mode !== "rent") return;
+  const el = document.querySelector("#screen .conf"); if (!el) return;
+  state.obRent = true;
+  const P = $("#phone"), ph = P.getBoundingClientRect(), r = el.getBoundingClientRect(), top = r.top - ph.top - P.clientTop, left = r.left - ph.left - P.clientLeft;
+  const ob = document.createElement("div"); ob.id = "ob3"; ob.className = "ob";
+  ob.innerHTML = `<div class="hole" style="top:${top-5}px;left:${left-5}px;width:${r.width+10}px;height:${r.height+10}px"></div>
+    <div class="tip down" style="top:${top + r.height + 16}px">
+      <span class="spark" style="font-size:10px">${I.spark} New · PropWorth AI</span>
+      <div style="margin-top:4px"><b>Is this rent fair?</b><p>Tap to compare it with recent contracts in this tower.</p></div>
+      <div class="row3"><span></span><button onclick="document.getElementById('ob3').remove()">Got it</button></div>
+    </div>`;
+  P.appendChild(ob);
+}
 function endOb(){ state.ob = 3; const o = $("#ob"); if (o) o.remove(); $("#screen").scrollTop = 0; }
 
 // ---------- renter flow ----------
@@ -974,15 +989,47 @@ function rentGap(x){ const m = medRent()*x.sqft/624, d = (x.rent - m)/m, p = Mat
   return d > 0.10 ? {d,cls:"bad",big:`${p}% above`,small:"recent rents"} : d < -0.10 ? {d,cls:"warn",big:`${p}% below`,small:"recent rents"} : {d,cls:"good",big:"Fair rent",small:"within 10% of rents"}; }
 function rentCard(x, i){
   const g = rentGap(x), a = x.superAgent ? (D.agents.find(z=>z.initials===x.superAgent) || {initials:x.superAgent}) : null;
-  return `<div class="lc"><div class="photo ${["","b","c"][i%3]} ${pic(x.id)}">
+  return `<div class="lc" onclick="go('rentListing','${x.id}')"><div class="photo ${["","b","c"][i%3]} ${pic(x.id)}">
       ${a ? `<div class="sa"><i>${a.initials}</i><div><b>SuperAgent</b>Agent ${a.initials}</div></div>` : ""}
       <div class="ago">${x.listedDays} days ago</div>${x.verified ? `<div class="verified">✓ Verified</div>` : ""}</div>
-    <div class="lb"><div class="pr"><div class="p">${AED(x.rent)} <span class="sub" style="font-size:13px">yearly</span></div><div style="display:flex;gap:8px;align-items:center">${x.rentIn12 ? `<span class="r12pill" onclick="openR12(${x.rent})">▦ Rent in 12</span>` : ""}<div class="heart">${I.heart}</div></div></div>
+    <div class="lb"><div class="pr"><div class="p">${AED(x.rent)} <span class="sub" style="font-size:13px">yearly</span></div><div style="display:flex;gap:8px;align-items:center">${x.rentIn12 ? `<span class="r12pill" onclick="event.stopPropagation();openR12(${x.rent})">▦ Rent in 12</span>` : ""}<div class="heart">${I.heart}</div></div></div>
       ${x.rentIn12 ? `<div class="sub">${AED(x.rentIn12)}/month · pay over 12 months</div>` : ""}
       <div class="addr"><b>Mayfair Tower</b> <span>Business Bay, Dubai</span></div>
       <div class="specs">Apartment · 1 bed · ${x.sqft} sq ft · ${x.tags.join(", ")}</div>
-      <div class="conf" onclick="go('rentCheck')"><div class="in"><div class="gap ${g.cls}">${g.big}<small>${g.small}</small></div><span class="why" style="margin-left:auto">Why ›</span></div></div>
-      <div class="cta"><button>${I.call} Call</button><button class="wa">${I.wa} WhatsApp</button></div></div></div>`;
+      <div class="conf" onclick="event.stopPropagation();state.rentMode='seek';go('rentCheck')"><div class="in"><div class="gap ${g.cls}">${g.big}<small>${g.small}</small></div><span class="why" style="margin-left:auto">Why ›</span></div></div>
+      <div class="cta" onclick="event.stopPropagation()"><button>${I.call} Call</button><button class="wa">${I.wa} WhatsApp</button></div></div></div>`;
+}
+function rentListingView(id){
+  const x = D.rentals.find(r=>r.id===id), g = rentGap(x), a = x.superAgent ? (D.agents.find(z=>z.initials===x.superAgent) || {initials:x.superAgent, replyMins:20}) : null;
+  const rs = D.rents.map(r=>r.rent), lo = Math.min(...rs), hi = Math.max(...rs), m = medRent()*x.sqft/624;
+  const all = rs.concat([x.rent]), L = Math.min(...all)*0.95, H = Math.max(...all)*1.04, px = n => (Math.max(0,Math.min(100,(n-L)/(H-L)*100))).toFixed(1)+"%";
+  return `<div class="gal photo ${pic(x.id)}">
+    <div class="topb"><button class="circ" onclick="back()">‹</button><div style="display:flex;gap:8px"><button class="circ">${I.heart}</button><button class="circ">⇪</button></div></div>
+    <div class="cnt">1 / 10</div></div>
+  <div style="margin-top:12px" class="row2"><div><div class="bigp">${AED(x.rent)} <span class="sub" style="font-size:14px">/year</span></div>
+    ${x.rentIn12 ? `<div class="sub">${AED(x.rentIn12)}/month · pay over 12 months</div>` : ""}</div>
+    ${x.rentIn12 ? `<span class="r12pill" onclick="openR12(${x.rent})">▦ Rent in 12</span>` : ""}</div>
+  <div class="addr"><b>Mayfair Tower</b></div>
+  <div class="specs">Business Bay, Dubai · Apartment · 1 bed · 1 bath · ${x.sqft} sq ft</div>
+  <div class="aib"><div class="in">
+    <span class="spark">${I.spark} PropWorth AI</span>
+    <div class="hl ${g.cls==='good'?'good':g.cls==='bad'?'bad':'warn'}">${g.cls==="good" ? "Fair rent" : g.big + " recent rents"}</div>
+    <div class="sub">Recent 1 bed contracts here <b style="color:#fff">${K(lo)} – ${K(hi)}</b> · average ${K(medRent())}</div>
+    <div class="band"><div class="g" style="left:${px(m*0.9)};width:calc(${px(m*1.1)} - ${px(m*0.9)})"></div>
+      ${rs.map(r=>`<div class="s" style="left:${px(r)};width:9px;height:9px;top:-1px;border-width:2px;margin-left:-4px;background:#C9C9D6"></div>`).join("")}
+      <div class="s" style="left:${px(x.rent)};background:var(--red)"></div><div class="t me" style="left:${px(x.rent)}">This home</div>
+      <div class="lo">${K(L)}</div><div class="hi">${K(H)}</div></div>
+    <p>${I.spark} ${g.cls==="good" ? "<b>Fairly priced.</b> In line with" : g.cls==="bad" ? "<b>May have room to negotiate.</b> Above" : "<b>Priced below</b>"} the ${rs.length} recent contracts in this tower. Rents here fell 19% since June.</p>
+    <div class="link" onclick="state.rentMode='seek';go('rentCheck')">Check the fair rent for this tower <span>›</span></div>
+    <div class="link" onclick="state.rentMode='renew';go('rentCheck')">Already renting here? Check your increase <span>›</span></div>
+  </div></div>
+  <div class="sec mrow" onclick="state.rentMode='seek';go('rentCheck')"><div><span class="sub">Buying instead could cost</span><br><b>Less than this rent each month</b></div><span style="color:#C9B8FF;font-weight:600">Rent vs buy ›</span></div>
+  <div class="sec"><h5>Property details</h5>
+    <div class="dl"><span>Property type</span>Apartment</div>
+    <div class="dl"><span>Bedrooms</span>1</div>
+    <div class="dl"><span>Size</span>${x.sqft} sq ft</div>
+    <div class="dl"><span>Highlights</span>${x.tags.join(", ")}</div></div>
+  ${aboutSection()}`;
 }
 function rentSearch(){
   const R = D.rentals, m = medRent(), rs = D.rents;
@@ -1074,6 +1121,7 @@ function render(){
   else if (cur && cur.view === "pw"){ $("#screen").innerHTML = pwView(cur.arg); showNone(); }
   else if (cur && cur.view === "claim"){ $("#screen").innerHTML = claimView(cur.arg); showNone(); }
   else if (cur && cur.view === "claimed"){ $("#screen").innerHTML = claimedView(); showNone(); }
+  else if (cur && cur.view === "rentListing"){ const x = D.rentals.find(r=>r.id===cur.arg); $("#screen").innerHTML = rentListingView(cur.arg); showSticky(`<div class="who"><div class="av">${x.superAgent || "AG"}</div><div><b>${x.superAgent ? "Agent " + x.superAgent : "Listing agent"}</b><div class="sub" style="font-size:12px">${x.superAgent ? "SuperAgent" : "Licensed broker"}</div></div></div><div class="cta"><button style="background:var(--card2)">${I.call} Call</button><button class="wa" style="background:var(--card2)">${I.wa} WhatsApp</button></div>`); }
   else if (cur && cur.view === "rentCheck"){ $("#screen").innerHTML = rentCheckView(); showNone(); }
   else if (state.tab === "activity"){ $("#screen").innerHTML = activityView(); showNav(); }
   else { renderSearch(); showNav(); }
@@ -1089,6 +1137,7 @@ function render(){
   state.lastKey = key;
   if (state.ob < 3 && !cur && state.tab === "props" && state.mode === "buy") setTimeout(showOnboarding, 500);
   if (cur && cur.view === "listing" && !state.obListing) setTimeout(showListingTip, 600);
+  if (!cur && state.tab === "props" && state.mode === "rent" && !state.obRent) setTimeout(showRentTip, 500);
 }
 render();
 </script>
