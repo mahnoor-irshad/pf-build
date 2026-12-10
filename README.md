@@ -18,7 +18,7 @@ Open the live link on a phone. To run it locally, clone the repo and open `index
 
 **The three main flows (about two minutes)**
 
-1. **Buyer, starting on search results:** tap the price check on a card ("Why ›"), scroll to the PropWorth AI card, then open the AED 1,180,000 listing. It is 27% above similar sales: tap a confidence score, see the fairly priced alternatives, then "See the full valuation for this unit".
+1. **Buyer, starting on search results:** tap the price check on a card ("Why ›"), scroll to the PropWorth AI card, then open the AED 1,180,000 listing. It is 27% above similar sales: tap an Estimate, Listing or Agent score, see the fairly priced alternatives, then "See the full valuation for this unit".
 2. **Owner, starting from PropWorth:** on the AI card tap "Value a unit here", pick Unit 1106, and read the report. At "Own unit 1106?" tap "Claim this home", upload the deed, verify, and open My home.
 3. **Renter, from the first screen:** switch Buy to Rent. Try "Is a rent fair? Check a unit" and "Renewing? Check your increase".
 
@@ -26,7 +26,7 @@ Open the live link on a phone. To run it locally, clone the repo and open `index
 
 | Feature | Where to find it |
 |---|---|
-| Fair price check and confidence (price, listing, agent) | Every listing card ("Why ›") and the listing page (tap a score) |
+| Price check against the PropWorth estimate, plus Listing and Agent checks | Every listing card: the price check ("Why ›") and the Listing and Agent chips; on the listing page, tap a score |
 | PropWorth AI card | Search results, after the third listing |
 | Fairly priced alternatives | Listing page of an overpriced home |
 | Valuation report | "Value a unit here", or "See the full valuation" on a listing |

@@ -40,7 +40,7 @@ Sizing, on assumptions to replace with PF data: 360,000 listing sessions a month
 
 ## What the data makes possible
 
-- **One confidence score:** value (how many similar sales, how recent, how far apart), listing (permit, Verified, price against sales, reused photos) and agent (SuperAgent, response time, deals in the building), each explained by AI in one sentence.
+- **Three separate scores, never merged into one number:** estimate confidence (how many similar sales, how recent, how far apart), listing trust (permit, Verified, vacancy against Ejari, reused photos) and agent trust (SuperAgent, response time, deals in the building), each explained by AI in one sentence.
 - **What PF learns:** which unit someone is buying or owns, the price they think is fair, which signals make them act, and their stage, so PF knows when they are ready for an agent or a mortgage.
 - **Never:** show who owns a unit, share owner details without consent, trigger cold calls, or let paid placement change a score.
 
