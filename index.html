@@ -282,6 +282,10 @@ textarea.inp{min-height:80px;resize:vertical}
 .okc{width:64px;height:64px;border-radius:50%;background:var(--ai);display:grid;place-items:center;margin:0 auto;font-size:28px;font-weight:800;animation:pop .45s cubic-bezier(.32,1.6,.6,1) both}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 
+/* rating rows */
+.rtg{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1C1C22;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;border:1px solid #2E2E36}
+.rtg:active{transform:scale(.98)}
+
 /* PF features for renters */
 .rvb{background:var(--card);border-radius:18px;padding:14px;margin-top:12px}
 .rvb .verdict{text-align:center;font-size:20px;font-weight:800}
@@ -658,10 +662,11 @@ function aboutSection(){
   const nm = {"Maintenance":"Well maintained","Parks nearby":"Near parks"}; const tags = a.areaScores.filter(x=>x[1] >= 4.2).map(x=>nm[x[0]]||x[0]).concat(["Canal views"]);
   return `<div class="sec"><h5>Business Bay</h5>
     <div class="aio"><div class="in"><span class="spark">${I.spark} PropWorth AI overview</span>
-      <div style="font-size:13px;line-height:1.5;color:#D8D8E0;margin-top:6px">A quiet residential tower on the Dubai Water Canal, next to Downtown. Every home sold this year was a 1 bed, and ${a.longStay}% of residents stay long term, which suits professionals and couples. Residents rate parking lowest (3.7 of 5).</div>
-      <div style="margin-top:6px">${tags.map(x=>`<span class="atag">${x}</span>`).join("")}</div>
-      <div class="row2" style="margin-top:10px;font-size:13px"><span>Mayfair Tower <span class="stars">${st(a.buildingRating)}</span> ${a.buildingRating.toFixed(1)}</span><span>Area <span class="stars">${st(a.areaRating)}</span> ${a.areaRating.toFixed(1)}</span></div>
-      <div class="sub" style="font-size:11px;margin-top:6px">From resident ratings and reviews on Property Finder, and DLD records.</div></div></div>
+      <div class="rtg" onclick="openRating('building')"><div><b>Mayfair Tower</b><div class="sub" style="font-size:12px">Tower guide · resident ratings</div></div><div style="text-align:right"><span class="stars">${st(a.buildingRating)}</span> <b>${a.buildingRating.toFixed(1)}</b><div class="why" style="font-size:12px">What is this based on ›</div></div></div>
+      <div class="rtg" onclick="openRating('area')"><div><b>Business Bay</b><div class="sub" style="font-size:12px">Community insights · 7 reviews</div></div><div style="text-align:right"><span class="stars">${st(a.areaRating)}</span> <b>${a.areaRating.toFixed(1)}</b><div class="why" style="font-size:12px">What is this based on ›</div></div></div>
+      <div style="margin-top:10px">${tags.map(x=>`<span class="atag">${x}</span>`).join("")}</div>
+      <div style="font-size:13px;line-height:1.5;color:#D8D8E0;margin-top:10px">${I.spark} A quiet residential tower on the Dubai Water Canal, next to Downtown. Every home sold this year was a 1 bed, and ${a.longStay}% of residents stay long term, which suits professionals and couples. Residents rate parking lowest (3.7 of 5).</div>
+    </div></div>
     <div class="seg2"><span class="${t==='building'?'on':''}" onclick="state.aboutTab='building';render()">About the building</span><span class="${t==='area'?'on':''}" onclick="state.aboutTab='area';render()">About the area</span></div>
     <div class="slider" style="margin:4px -14px 8px;padding:0 14px">${["X4","X3","X7"].map(k=>`<div class="photo pic" style="background:url(img/${k}.jpg);flex:0 0 62%;height:110px;border-radius:12px"></div>`).join("")}</div>
     ${t==='building' ? `<div class="dl"><span>Building age</span>${a.buildingAge} years</div>
@@ -673,6 +678,23 @@ function aboutSection(){
       <details class="meter" style="margin-top:8px"><summary style="list-style:none;cursor:pointer;color:#C9B8FF;font-weight:600;font-size:13px">See resident ratings ⌄</summary>
       ${a.areaScores.map(([n,v])=>`<div class="attr"><span>${n}</span><span><span class="meterline"><i style="width:${v/5*100}%"></i></span>${v.toFixed(1)}</span></div>`).join("")}</details>`}
   </div>`;
+}
+
+function openRating(kind){
+  const a = D.about, bar = (n,v) => `<div class="attr"><span>${n}</span><span><span class="meterline"><i style="width:${v/5*100}%"></i></span>${v.toFixed(1)}</span></div>`;
+  $("#sheetBody").innerHTML = kind === "building"
+    ? `<span class="spark">${I.spark} What this is based on</span><h4>Mayfair Tower · ${a.buildingRating.toFixed(1)} of 5</h4>
+       <div class="sub">From the Property Finder tower guide and resident reviews, plus DLD records.</div>
+       <div class="meter">${bar("Building rating", a.buildingRating)}${bar("Resident review score", a.residentRating)}
+         <div class="dl"><span>Long term residents</span>${a.longStay}%</div><div class="dl"><span>Renewal rate</span>${a.renewalRate}%</div>
+         <div class="dl"><span>Building age</span>${a.buildingAge} years</div><div class="dl"><span>Floors</span>${a.floors}</div></div>
+       <div class="more" style="margin-top:12px">Open the tower guide</div>`
+    : `<span class="spark">${I.spark} What this is based on</span><h4>Business Bay · ${a.areaRating.toFixed(1)} of 5</h4>
+       <div class="sub">From Property Finder community insights: ratings by residents, 7 reviews.</div>
+       <div class="meter">${a.areaScores.map(([n,v])=>bar(n,v)).join("")}</div>
+       <div class="sub" style="margin-top:8px">Tags show the scores of 4.2 or more, plus canal views, which most listings here have.</div>
+       <div class="more" style="margin-top:12px">Open community insights</div>`;
+  $("#phone").classList.add("open");
 }
 
 // ---------- SuperAgents in the building ----------
@@ -930,8 +952,17 @@ function toast(m){ const el = document.createElement("div"); el.className = "toa
 
 // ---------- onboarding ----------
 state.ob = 0;
+// Any scroll or swipe dismisses a tip, so it never drifts away from what it points at.
+// A tip waits until the page has stopped scrolling before it appears.
+function dismissTips(){
+  ["ob","ob2","ob3"].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); });
+  if (state.ob > 0 && state.ob < 3) state.ob = 3;
+}
+function armTip(el){ ["wheel","touchmove"].forEach(ev => el.addEventListener(ev, dismissTips, {passive:true})); }
+function stillScrolling(retry){ if (Date.now() - (state.lastScroll||0) < 500){ setTimeout(retry, 500); return true; } state.tipAt = Date.now(); return false; }
 function showOnboarding(){
-  if (state.ob > 2 || state.tab !== "props" || state.stack.length) return;
+  if (state.ob > 2 || state.tab !== "props" || state.stack.length || state.mode !== "buy") return;
+  if (stillScrolling(showOnboarding)) return;
   const targets = [document.querySelector(".conf"), document.querySelector(".aiv")];
   if (state.ob === 0) state.ob = 1;
   const el = targets[state.ob-1]; if (!el) return;
@@ -940,7 +971,7 @@ function showOnboarding(){
   const P = $("#phone"), r = el.getBoundingClientRect(), top = r.top - ph.top - P.clientTop, left = r.left - ph.left - P.clientLeft;
   const copy = [["Is this price fair?","Tap to see how it compares with recorded sales."],["What is any home here worth?","Value a unit, follow it, or claim your own."]][state.ob-1];
   const below = state.ob === 1;
-  let ob = $("#ob"); if (!ob){ ob = document.createElement("div"); ob.id = "ob"; ob.className = "ob"; $("#phone").appendChild(ob); }
+  let ob = $("#ob"); if (!ob){ ob = document.createElement("div"); ob.id = "ob"; ob.className = "ob"; armTip(ob); $("#phone").appendChild(ob); }
   ob.innerHTML = `<div class="hole" style="top:${top-5}px;left:${left-5}px;width:${r.width+10}px;height:${r.height+10}px"></div>
     <div class="tip ${below?'down':'up'}" style="${below ? `top:${top + r.height + 16}px` : `top:${top - 132}px`}">
       <span class="spark" style="font-size:10px">${I.spark} New · PropWorth AI</span>
@@ -952,6 +983,7 @@ function showOnboarding(){
 function showListingTip(){
   const cur = state.stack[state.stack.length-1];
   if (state.obListing || !cur || cur.view !== "listing") return;
+  if (stillScrolling(showListingTip)) return;
   const el = document.querySelector(".aib"); if (!el) return;
   state.obListing = true;
   const scr = $("#screen"); scr.scrollTop = el.offsetTop - 60;
@@ -963,11 +995,12 @@ function showListingTip(){
       <div style="margin-top:4px"><b>We checked this listing</b><p>Tap a score to see why, or open the full valuation for this unit.</p></div>
       <div class="row3"><span></span><button onclick="document.getElementById('ob2').remove()">Got it</button></div>
     </div>`;
-  P.appendChild(ob);
+  armTip(ob); P.appendChild(ob);
 }
 // One step tip, first time on rent search
 function showRentTip(){
   if (state.obRent || state.stack.length || state.tab !== "props" || state.mode !== "rent") return;
+  if (stillScrolling(showRentTip)) return;
   const el = document.querySelector("#screen .conf"); if (!el) return;
   state.obRent = true;
   const P = $("#phone"), ph = P.getBoundingClientRect(), r = el.getBoundingClientRect(), top = r.top - ph.top - P.clientTop, left = r.left - ph.left - P.clientLeft;
@@ -978,7 +1011,7 @@ function showRentTip(){
       <div style="margin-top:4px"><b>Is this rent fair?</b><p>Tap to compare it with recent contracts in this tower.</p></div>
       <div class="row3"><span></span><button onclick="document.getElementById('ob3').remove()">Got it</button></div>
     </div>`;
-  P.appendChild(ob);
+  armTip(ob); P.appendChild(ob);
 }
 function endOb(){ state.ob = 3; const o = $("#ob"); if (o) o.remove(); $("#screen").scrollTop = 0; }
 
@@ -1139,6 +1172,7 @@ function render(){
   if (cur && cur.view === "listing" && !state.obListing) setTimeout(showListingTip, 600);
   if (!cur && state.tab === "props" && state.mode === "rent" && !state.obRent) setTimeout(showRentTip, 500);
 }
+$("#screen").addEventListener("scroll", () => { if (Date.now() - (state.tipAt||0) > 300){ state.lastScroll = Date.now(); dismissTips(); } }, {passive:true});
 render();
 </script>
 </body>
