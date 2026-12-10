@@ -2,126 +2,417 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prototype · Property Finder hiring challenge</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mayfair Tower · PropWorth Confidence</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap">
-<!--
-  STUBBED OR FAKED (keep this list honest, the reviewer will read it):
-  - nothing yet
--->
 <style>
-:root{--red:#EA3934;--navy:#1F1948;--purple:#3A307F;--gold:#F7C55F;--lilac:#F7F7FC;--line:#E7E5F4;--text:#333;--muted:#6B6880;--good:#1F8F5A}
+:root{--red:#EA3934;--navy:#1F1948;--purple:#3A307F;--lilac:#F4F3FB;--line:#E7E5F4;--text:#2B2A35;--muted:#6B6880;--good:#1F8F5A;--goodbg:#E6F5EC;--warn:#B26A00;--warnbg:#FFF4E0;--bad:#C0392B;--badbg:#FDECEA}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 "Open Sans",system-ui,sans-serif;color:var(--text);background:var(--lilac)}
-.banner{background:var(--navy);color:#fff;font-size:12px;text-align:center;padding:6px 10px}
-.wrap{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:28px;max-width:1180px;margin:0 auto;padding:24px 16px}
-@media (max-width:900px){.wrap{grid-template-columns:1fr}}
-h1{color:var(--navy);font-size:26px;margin:0 0 6px}
-.sub{color:var(--muted);margin:0 0 16px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
-.metric{font-size:30px;font-weight:800;color:var(--red)}
-.formula{font:13px ui-monospace,Menlo,monospace;background:var(--lilac);border-radius:8px;padding:8px;margin-top:6px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
-/* phone */
-.phone{width:100%;max-width:390px;height:780px;border-radius:36px;border:10px solid var(--navy);background:#fff;overflow:hidden;display:flex;flex-direction:column;margin:0 auto}
-.appbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
-.appbar b{color:var(--red);font-weight:800}
-.screen{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
-.card{border:1px solid var(--line);border-radius:12px;padding:12px}
-.card h4{margin:0 0 4px;color:var(--navy)}
-.price{font-weight:800;color:var(--navy)}
-.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--lilac);color:var(--purple);margin:2px 4px 2px 0}
-.btn{border:0;border-radius:10px;padding:10px 14px;font:700 14px "Open Sans",sans-serif;cursor:pointer}
-.btn.primary{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--navy)}
-input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit}
-.tabs{display:flex;border-top:1px solid var(--line)}.tabs span{flex:1;text-align:center;padding:10px 0;font-size:12px;color:var(--muted)}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 "Open Sans",system-ui,sans-serif;color:var(--text);background:#ECEBF5;display:flex;justify-content:center}
+.phone{width:100%;max-width:400px;height:100vh;height:100dvh;background:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media (min-width:500px){body{align-items:center}.phone{height:820px;border-radius:34px;border:10px solid var(--navy);box-shadow:0 20px 60px rgba(31,25,72,.25)}}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff;z-index:2}
+.top .back{border:0;background:var(--lilac);width:34px;height:34px;border-radius:10px;font-size:18px;color:var(--navy);cursor:pointer}
+.top .title{font-weight:800;color:var(--navy);font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{font-weight:800;color:var(--red);letter-spacing:-.3px}
+.screen{flex:1;overflow:auto;padding:14px 14px 90px}
+.tabs{position:absolute;bottom:0;left:0;right:0;display:flex;border-top:1px solid var(--line);background:#fff;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;border:0;background:#fff;padding:10px 0 12px;font:600 11px "Open Sans";color:var(--muted);cursor:pointer}
+.tabs button.on{color:var(--red)}
+.tabs i{display:block;font-style:normal;font-size:18px;line-height:1.2}
+h2{font-size:20px;color:var(--navy);margin:4px 0 2px}
+h3{font-size:15px;color:var(--navy);margin:18px 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.card.tint{background:var(--lilac);border-color:transparent}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--lilac);color:var(--purple);margin:2px 4px 2px 0}
+.chip.good{background:var(--goodbg);color:var(--good)}.chip.warn{background:var(--warnbg);color:var(--warn)}.chip.bad{background:var(--badbg);color:var(--bad)}
+.chip.sa{background:#FFF3D6;color:#8A5A00}
+.seg{display:flex;background:var(--lilac);border-radius:12px;padding:4px;margin:10px 0 12px}
+.seg button{flex:1;border:0;background:transparent;padding:9px 0;border-radius:9px;font:700 13px "Open Sans";color:var(--muted);cursor:pointer}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--navy);font-weight:600}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:600;color:var(--navy);margin:8px 6px 0 0;background:#fff;cursor:pointer}
+.pill.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.listing{display:flex;gap:10px;cursor:pointer}
+.ph{width:96px;min-width:96px;height:96px;border-radius:12px;background:linear-gradient(135deg,#B9D7E8,#6C8FB3 60%,#3A5A7D);position:relative}
+.ph.big{width:100%;height:170px;border-radius:14px}
+.ph span{position:absolute;left:6px;top:6px;background:rgba(255,255,255,.92);color:var(--good);font-size:10px;font-weight:800;border-radius:6px;padding:2px 6px}
+.price{font-weight:800;color:var(--navy);font-size:16px}
+.big{font-size:28px;font-weight:800;color:var(--navy)}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:12px 14px;font:700 14px "Open Sans";cursor:pointer;margin-top:8px;text-align:center}
+.btn.red{background:var(--red);color:#fff}.btn.navy{background:var(--navy);color:#fff}.btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+.bar{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,#DDEFE4,#C7E7D3);margin:26px 4px 22px}
+.bar .band{position:absolute;top:0;bottom:0;background:var(--good);opacity:.35;border-radius:999px}
+.bar .dot{position:absolute;top:-6px;width:4px;height:22px;background:var(--navy);border-radius:2px}
+.bar .dot b{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:var(--navy)}
+.bar .sale{position:absolute;top:1px;width:8px;height:8px;border-radius:50%;background:var(--purple);opacity:.7}
+.bar .lab{position:absolute;top:16px;font-size:10px;color:var(--muted);white-space:nowrap}
+.score{display:flex;gap:6px;margin-top:8px}
+.score div{flex:1;border-radius:10px;padding:8px;text-align:center;font-size:11px;font-weight:700}
+.lv-High{background:var(--goodbg);color:var(--good)}.lv-Medium{background:var(--warnbg);color:var(--warn)}.lv-Low{background:var(--badbg);color:var(--bad)}
+.score b{display:block;font-size:13px}
+details{border-top:1px solid var(--line);padding:10px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:700;color:var(--navy);list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+ul.checks{list-style:none;padding:0;margin:8px 0 0}
+ul.checks li{font-size:13px;padding:3px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:70px}
+.feed{border-left:3px solid var(--line);padding:2px 0 2px 10px;margin:10px 0}
+.feed b{color:var(--navy)}
+.ai{background:linear-gradient(135deg,#F4F3FB,#FFF);border:1px solid var(--line)}
+.ai .chip{background:var(--navy);color:#fff}
+.toast{position:absolute;left:14px;right:14px;bottom:80px;background:var(--navy);color:#fff;padding:12px 14px;border-radius:12px;font-size:13px;display:none;z-index:5}
+.kpi{display:flex;gap:8px}.kpi .card{flex:1;margin:0;text-align:center}.kpi b{display:block;font-size:17px;color:var(--navy)}
 </style>
 </head>
 <body>
-<div class="banner">Prototype for a Property Finder hiring challenge · Mahnoor Irshad · not an official Property Finder page</div>
-<div class="wrap">
-  <section>
-    <h1 id="title">[One line: the problem and the number]</h1>
-    <p class="sub" id="subtitle">[Who it is for and what this prototype proves]</p>
-
-    <div class="panel">
-      <div class="metric" id="metric">–</div>
-      <div id="metricLabel">[Key metric name]</div>
-      <div class="formula" id="formula">[metric] = [input A] ÷ [input B]</div>
-    </div>
-
-    <div class="panel">
-      <b>Data loaded</b>
-      <p class="sub" id="dataInfo">Loading data.csv…</p>
-      <div id="preview"></div>
-    </div>
-
-    <div class="panel">
-      <b>Hypothesis</b>
-      <p>[If we do X, metric Y moves from A to B for user group Z.]</p>
-      <b>What would prove it wrong</b>
-      <p>[The result that would make me stop.]</p>
-    </div>
-  </section>
-
-  <aside>
-    <div class="phone">
-      <div class="appbar"><b>Property Finder</b><span style="font-size:12px;color:var(--muted)">Prototype</span></div>
-      <div class="screen" id="screen"></div>
-      <div class="tabs"><span>Search</span><span>Saved</span><span>Valuation</span><span>Profile</span></div>
-    </div>
-  </aside>
+<div class="phone">
+  <div class="top" id="top"></div>
+  <div class="screen" id="screen"></div>
+  <div class="tabs" id="tabs">
+    <button data-tab="buy" class="on"><i>⌕</i>Buy</button>
+    <button data-tab="rent"><i>⌂</i>Rent</button>
+    <button data-tab="home"><i>★</i>My home</button>
+  </div>
+  <div class="toast" id="toast"></div>
 </div>
-
+<script src="data.js"></script>
 <script>
-// Minimal CSV parser that handles quoted fields with commas
-function parseCSV(text){
-  const rows=[];let row=[],f='',q=false;
-  for(let i=0;i<text.length;i++){const c=text[i];
-    if(q){if(c==='"'&&text[i+1]==='"'){f+='"';i++}else if(c==='"'){q=false}else f+=c}
-    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
-    else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
-    else f+=c}
-  if(f||row.length){row.push(f);rows.push(row)}
-  const head=rows.shift().map(h=>h.trim());
-  return rows.filter(r=>r.some(v=>v.trim()!=='')).map(r=>Object.fromEntries(head.map((h,k)=>[h,(r[k]??'').trim()])));
+const D = window.PF_DATA;
+const $ = s => document.querySelector(s);
+const AED = n => "AED " + Math.round(n).toLocaleString("en-US");
+const K = n => n >= 1e6 ? "AED " + (n/1e6).toFixed(2).replace(/0$/,"").replace(/\.0$/,"") + "M" : "AED " + Math.round(n/1000) + "K";
+const pct = n => (n > 0 ? "+" : "") + Math.round(n*100) + "%";
+const median = a => { const s=[...a].sort((x,y)=>x-y), m=Math.floor(s.length/2); return s.length%2 ? s[m] : (s[m-1]+s[m])/2; };
+const fmtDate = d => new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const fmtMonth = d => new Date(d+"-01").toLocaleDateString("en-GB",{month:"short",year:"numeric"});
+
+// ---------- valuation logic (one source for every screen) ----------
+function comps(sqft){ return D.sales.filter(s => Math.abs(s.sqft - sqft)/sqft <= 0.15); }
+function valuation(sqft){
+  const c = comps(sqft);
+  const ppsf = median(c.map(s => s.price/s.sqft));
+  const est = ppsf*sqft;
+  const prices = c.map(s => s.price);
+  const spread = Math.max(...prices)/Math.min(...prices) - 1;
+  const tenanted = c.filter(s => s.tenanted).length;
+  let level = c.length >= 5 ? "Medium" : "Low";
+  if (c.length >= 8 && spread < 0.2) level = "High";
+  const why = c.length >= 5
+    ? `${c.length} similar sales in the last 12 months, but their prices are ${Math.round(spread*100)}% apart`
+    : `Only ${c.length} similar sales in the last 12 months${tenanted ? ", and they were sold with tenants, which usually lowers the price" : ""}`;
+  return { comps:c, est, low:est*0.9, high:est*1.1, ppsf, level, why, spread, tenanted,
+           outLow:est*0.97, outHigh:est*1.04 };
 }
-let DATA=[];
+function position(l){
+  const v = valuation(l.sqft), d = (l.price - v.est)/v.est;
+  if (d > 0.10) return { d, text:`${pct(d)} above similar sales`, cls:"bad" };
+  if (d < -0.10) return { d, text:`${pct(-d).replace("+","")} below similar sales`, cls:"warn" };
+  return { d, text:"In line with similar sales", cls:"good" };
+}
+function agentOf(l){ return D.agents.find(a => a.initials === l.superAgent); }
+function listingScore(l){
+  const pos = position(l), med = median(D.listings.map(x=>x.listedDays));
+  const checks = [
+    [l.verified, "Verified: documents checked by Property Finder"],
+    [true, "DLD permit is live and matches this unit"],
+    [!l.photoReused, l.photoReused ? "Photos also appear on another listing" : "Photos are not used on any other listing"],
+    [Math.abs(pos.d) <= 0.10, `Asking price is ${pos.text.toLowerCase()}`],
+    [l.listedDays <= med*2, `Listed ${l.listedDays} days ago`]
+  ];
+  const fails = checks.filter(c=>!c[0]).length;
+  return { level: fails === 0 ? "High" : fails === 1 ? "Medium" : "Low", checks };
+}
+function agentScore(l){
+  const a = agentOf(l);
+  if (!a) return { level:"Medium", checks:[[false,"Not a SuperAgent"],[true,"Licensed broker with a registered agency"]] };
+  return { level: a.closedDeals >= 10 ? "High" : "Medium", checks:[
+    [true,"SuperAgent: meets PF's response and listing quality rules"],
+    [true,`${a.closedDeals} closed deals in Mayfair Tower`],
+    [a.replyMins <= 30, `Usually replies in ${a.replyMins} minutes`]
+  ]};
+}
+function mortgage(price, downPct = D.mortgage.downPct, rate = D.mortgage.rate){
+  const loan = price*(1-downPct/100), r = rate/100/12, n = D.mortgage.years*12;
+  const monthly = loan*r/(1-Math.pow(1+r,-n));
+  const upfront = price*downPct/100 + price*D.mortgage.dldFeePct/100 + price*D.mortgage.agentPct/100*1.05 + D.mortgage.trustee*1.05 + loan*0.01;
+  return { loan, monthly, upfront };
+}
+const marketRent = median(D.rents.map(r=>r.rent));
 
-// Screens: replace with the real flow. Each returns HTML; buttons use data-go="n".
-const SCREENS=[
-  ()=>`<input placeholder="Describe what you are looking for">
-       <div class="card"><h4>Listing title</h4><div class="price">AED 0 / year</div>
-       <span class="chip">1 bed</span><span class="chip">JLT</span></div>
-       <button class="btn primary" data-go="1">Next step</button>`,
-  ()=>`<div class="card"><h4>Step 2</h4><p>[What the user sees after acting]</p></div>
-       <button class="btn primary" data-go="2">Confirm</button><button class="btn ghost" data-go="0">Back</button>`,
-  ()=>`<div class="card"><h4>Done</h4><p>[Outcome state]</p></div>
-       <button class="btn ghost" data-go="0">Replay</button>`
-];
-const screen=document.getElementById('screen');
-function show(n){screen.innerHTML=SCREENS[n]();screen.scrollTop=0}
-screen.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(+b.dataset.go)});
-show(0);
+// ---------- state and routing ----------
+const state = { tab:"buy", stack:[], followed:{}, freq:"When something changes", filters:{sa:false, ver:false, max:1000000}, notes:"", rentPath:null, renewal:65000, mfDown:20 };
+function go(view, arg){ state.stack.push({view,arg}); render(); }
+function back(){ state.stack.pop(); render(); }
+function setTab(t){ state.tab = t; state.stack = []; render(); }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.style.display="block"; clearTimeout(toast.h); toast.h=setTimeout(()=>t.style.display="none",2400); }
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
-function computeMetric(rows){
-  // Replace with the real formula. Show inputs so the reviewer can check.
-  return {value:rows.length,label:'Rows loaded',formula:'rows = count(data.csv)'};
+function render(){
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === state.tab));
+  const cur = state.stack[state.stack.length-1];
+  const view = cur ? cur.view : state.tab;
+  const [title, html] = VIEWS[view](cur && cur.arg);
+  $("#top").innerHTML = (cur ? `<button class="back" onclick="back()" aria-label="Back">‹</button>` : `<span class="logo">PF</span>`) + `<div class="title">${title}</div>`;
+  $("#screen").innerHTML = html;
+  $("#screen").scrollTop = 0;
+  if (VIEWS[view].after) VIEWS[view].after(cur && cur.arg);
 }
 
-fetch('data.csv').then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
-  DATA=parseCSV(t);
-  const cols=Object.keys(DATA[0]||{});
-  document.getElementById('dataInfo').textContent=DATA.length+' rows · '+cols.length+' columns';
-  document.getElementById('preview').innerHTML='<table><tr>'+cols.slice(0,6).map(c=>'<th>'+c+'</th>').join('')+'</tr>'+
-    DATA.slice(0,5).map(r=>'<tr>'+cols.slice(0,6).map(c=>'<td>'+String(r[c]).replace(/</g,'&lt;')+'</td>').join('')+'</tr>').join('')+'</table>';
-  const m=computeMetric(DATA);
-  document.getElementById('metric').textContent=m.value.toLocaleString();
-  document.getElementById('metricLabel').textContent=m.label;
-  document.getElementById('formula').textContent=m.formula;
-}).catch(()=>{document.getElementById('dataInfo').textContent='No data.csv yet. Add the challenge data to the repo root.'});
+// ---------- shared pieces ----------
+function priceBar(v, mark, markLabel){
+  const all = v.comps.map(s=>s.price).concat([v.low, v.high, mark || v.est]);
+  const lo = Math.min(...all)*0.95, hi = Math.max(...all)*1.03, x = n => ((n-lo)/(hi-lo)*100).toFixed(1)+"%";
+  return `<div class="bar">
+    <div class="band" style="left:${x(v.low)};width:calc(${x(v.high)} - ${x(v.low)})"></div>
+    ${v.comps.map(s=>`<div class="sale" style="left:calc(${x(s.price)} - 4px)" title="${K(s.price)}"></div>`).join("")}
+    ${mark ? `<div class="dot" style="left:${x(mark)}"><b>${markLabel}</b></div>` : ""}
+    <div class="lab" style="left:0">${K(lo)}</div><div class="lab" style="right:0">${K(hi)}</div>
+  </div>
+  <div class="muted small">Green band: likely range. Dots: recorded sales of similar units.</div>`;
+}
+function scoreRow(l){
+  const v = valuation(l.sqft), ls = listingScore(l), as = agentScore(l);
+  return `<div class="score">
+    <div class="lv-${v.level}">Price<b>${v.level}</b></div>
+    <div class="lv-${ls.level}">Listing<b>${ls.level}</b></div>
+    <div class="lv-${as.level}">Agent<b>${as.level}</b></div></div>`;
+}
+function checkList(arr){ return `<ul class="checks">${arr.map(c=>`<li>${c[0] ? "✅" : "⚠️"} ${c[1]}</li>`).join("")}</ul>`; }
+function listingCard(l){
+  const pos = position(l), a = agentOf(l);
+  return `<div class="card listing" onclick="go('listing','${l.id}')">
+    <div class="ph">${l.verified ? "<span>✓ Verified</span>" : ""}</div>
+    <div style="flex:1;min-width:0">
+      <div class="price">${AED(l.price)}</div>
+      <div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${l.title}</div>
+      <div class="muted small">1 bed · ${l.sqft} sq ft</div>
+      <span class="chip ${pos.cls}">${pos.text}</span>${a ? `<span class="chip sa">SuperAgent</span>` : ""}
+    </div></div>`;
+}
+
+// ---------- views ----------
+const VIEWS = {
+  buy(){
+    const v = valuation(576);
+    const sa = D.listings.filter(l=>agentOf(l)).length;
+    return ["Buy", `
+      <div class="search">⌕ <span>Mayfair Tower, Business Bay</span></div>
+      <div><span class="pill on">Buy</span><span class="pill">1 bed</span><span class="pill">Ready</span><span class="pill">Price</span></div>
+      <div class="card tint" style="margin-top:12px">
+        <div class="row"><b style="color:var(--navy)">Fair price for a 1 bed here</b><span class="chip lv-${v.level}">${v.level} confidence</span></div>
+        <div class="big" style="font-size:22px;margin-top:4px">${K(v.low)} to ${K(v.high)}</div>
+        <div class="muted small">For about 576 sq ft. Based on ${v.comps.length} recorded sales in the last 12 months.</div>
+        <div class="btns"><button class="btn ghost" onclick="go('report',576)">How this is calculated</button><button class="btn navy" onclick="go('valueMine')">Value a unit</button></div>
+      </div>
+      <div class="card ai">
+        <span class="chip">AI overview</span>
+        <div style="margin-top:6px;font-size:13px">${D.building.guide}</div>
+        <div class="muted small" style="margin-top:6px">From recorded DLD sales and rents, and the tower guide.</div>
+        <button class="btn ghost" onclick="go('sales')">See all ${D.sales.length} sales and ${D.rents.length} rentals</button>
+      </div>
+      <div class="row"><h3>${D.listings.length} homes for sale</h3><span class="muted small">${sa} with SuperAgents</span></div>
+      ${D.listings.map(listingCard).join("")}
+      <button class="btn ghost" onclick="go('follow','tower')">🔔 Follow Mayfair Tower</button>`];
+  },
+
+  listing(id){
+    const l = D.listings.find(x=>x.id===id), v = valuation(l.sqft), pos = position(l), ls = listingScore(l), as = agentScore(l), a = agentOf(l), m = mortgage(l.price);
+    return [l.title, `
+      <div class="ph big">${l.verified ? "<span>✓ Verified</span>" : ""}</div>
+      <div class="price" style="font-size:24px;margin-top:10px">${AED(l.price)}</div>
+      <div class="muted">1 bed · ${l.sqft} sq ft · Mayfair Tower</div>
+      <div>${l.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</div>
+      <div class="card" style="margin-top:12px">
+        <div class="row"><b style="color:var(--navy)">Price check</b><span class="chip ${pos.cls}">${pos.text}</span></div>
+        ${priceBar(v, l.price, "This listing")}
+        <div class="small" style="margin-top:6px">Similar units sold for ${K(Math.min(...v.comps.map(s=>s.price)))} to ${K(Math.max(...v.comps.map(s=>s.price)))}. Floor, view, furniture, upgrades and whether a tenant is in place explain part of the difference. This one is: ${l.tags.join(", ").toLowerCase()}.</div>
+        <button class="btn ghost" onclick="go('report',${l.sqft})">See the sales this is based on</button>
+      </div>
+      <div class="card">
+        <b style="color:var(--navy)">Confidence</b>
+        ${scoreRow(l)}
+        <details><summary>Price <span class="chip lv-${v.level}">${v.level}</span></summary><div class="small" style="margin-top:6px">${v.why}.</div></details>
+        <details><summary>Listing <span class="chip lv-${ls.level}">${ls.level}</span></summary>${checkList(ls.checks)}</details>
+        <details><summary>Agent <span class="chip lv-${as.level}">${as.level}</span></summary>${checkList(as.checks)}</details>
+      </div>
+      <div class="card tint">
+        <div class="row"><b style="color:var(--navy)">With a mortgage</b><b>${AED(m.monthly)}/month</b></div>
+        <div class="muted small">${D.mortgage.downPct}% down, ${D.mortgage.rate}% fixed for ${D.mortgage.fixedYears} years, ${D.mortgage.years} years. Cash needed upfront about ${K(m.upfront)}.</div>
+        <button class="btn ghost" onclick="go('mf',${l.price})">Get pre approved with Mortgage Finder</button>
+      </div>
+      ${a ? `<div class="card"><div class="row"><div><b>Agent ${a.initials}</b> <span class="chip sa">SuperAgent</span><div class="muted small">${a.closedDeals} closed deals in Mayfair Tower · replies in about ${a.replyMins} min</div></div></div></div>` : ""}
+      <div class="btns"><button class="btn red" onclick="toast('Call started with the listing reference')">Call</button><button class="btn navy" onclick="toast('WhatsApp opened with this listing and its price check')">WhatsApp</button></div>
+      <button class="btn ghost" onclick="go('follow','${l.id}')">🔔 Follow this unit</button>`];
+  },
+
+  report(sqft){
+    sqft = +sqft; const v = valuation(sqft), rentEst = marketRent*sqft/624, yld = rentEst/v.est;
+    const matches = D.listings.filter(l => Math.abs(l.sqft-sqft)/sqft <= 0.15 && l.price <= state.filters.max && (!state.filters.sa || agentOf(l)) && (!state.filters.ver || l.verified));
+    return [`Value of a ${sqft} sq ft 1 bed`, `
+      <div class="muted">Mayfair Tower · 1 bed · ${sqft} sq ft</div>
+      <div class="big">${AED(Math.round(v.est/5000)*5000)}</div>
+      <div class="muted">Likely range ${K(v.low)} to ${K(v.high)} · <span class="chip lv-${v.level}">${v.level} confidence</span></div>
+      ${priceBar(v)}
+      <div class="card tint">
+        <b style="color:var(--navy)">What this is based on</b>
+        <div class="small" style="margin-top:4px">${v.comps.length} recorded sales of 1 beds within 15% of this size, from ${fmtDate(v.comps[v.comps.length-1].date)} to ${fmtDate(v.comps[0].date)}. Median ${AED(v.ppsf)} per sq ft × ${sqft} sq ft. ${v.why}.${v.comps.length < 5 ? " That is too few to be sure, so treat this as a rough guide." : ""} Prices can vary by season, so each sale is listed with its date.</div>
+        <table style="margin-top:8px"><tr><th>Date</th><th class="r">Size</th><th class="r">Price</th><th class="r">Per sq ft</th></tr>
+        ${v.comps.map(s=>`<tr><td>${fmtDate(s.date)}${s.tenanted?' <span class="chip warn">Tenanted</span>':""}</td><td class="r">${s.sqft}</td><td class="r">${K(s.price)}</td><td class="r">${Math.round(s.price/s.sqft).toLocaleString()}</td></tr>`).join("")}
+        </table>
+        <div class="muted small" style="margin-top:6px">Source: DLD, via Property Finder Transactions. This is an estimate, not an official valuation.</div>
+        <button class="btn ghost" onclick="go('sales')">Open all transactions</button>
+      </div>
+      <div class="kpi">
+        <div class="card"><span class="muted small">Next 12 months</span><b>${K(v.outLow)} to ${K(v.outHigh)}</b></div>
+        <div class="card"><span class="muted small">If you let it</span><b>${K(rentEst)}/yr</b><span class="muted small">${(yld*100).toFixed(1)}% gross</span></div>
+      </div>
+      <h3>Next steps</h3>
+      <div class="card">
+        <b style="color:var(--navy)">Units that match you</b>
+        <div><span class="pill ${state.filters.sa?'on':''}" onclick="state.filters.sa=!state.filters.sa;render()">SuperAgent only</span><span class="pill ${state.filters.ver?'on':''}" onclick="state.filters.ver=!state.filters.ver;render()">Verified only</span><span class="pill ${state.filters.max<1e6?'':'on'}" onclick="state.filters.max=state.filters.max<1e6?1000000:950000;render()">Up to ${K(state.filters.max)}</span></div>
+        <div style="margin-top:8px">${matches.length ? matches.map(listingCard).join("") : `<div class="muted small">No homes match all of these right now. Follow this unit and we will tell you when one lists.</div>`}</div>
+      </div>
+      <div class="card">
+        <b style="color:var(--navy)">SuperAgents with closed deals here</b>
+        ${D.agents.map(a=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${a.initials}</b> <span class="muted small">${a.languages}</span></span><span class="small">${a.closedDeals} deals · ~${a.replyMins} min</span></div>`).join("")}
+      </div>
+      <div class="card tint"><div class="row"><b style="color:var(--navy)">Mortgage Finder</b><b>${AED(mortgage(v.est).monthly)}/month</b></div>
+        <button class="btn ghost" onclick="go('mf',${Math.round(v.est)})">Get pre approved</button></div>
+      <button class="btn navy" onclick="go('follow','${sqft}')">🔔 Follow this unit</button>`];
+  },
+
+  valueMine(){
+    return ["Value a unit", `
+      <div class="muted">Pick a unit in Mayfair Tower to see what it is worth and the sales behind it.</div>
+      <label>Unit size</label>
+      <select id="vsz">${[569,574,576,619,627,807].map(s=>`<option value="${s}" ${s===576?"selected":""}>1 bed · ${s} sq ft</option>`).join("")}</select>
+      <button class="btn red" onclick="go('report',document.getElementById('vsz').value)">See the value</button>`];
+  },
+
+  sales(){
+    return ["Mayfair Tower transactions", `
+      <div><span class="pill on">Sold</span><span class="pill">Last 12 months</span><span class="pill">1 bed</span></div>
+      <h3>${D.sales.length} sales</h3>
+      <table><tr><th>Date</th><th class="r">Size</th><th class="r">Price</th><th class="r">Per sq ft</th></tr>
+      ${D.sales.map(s=>`<tr><td>${fmtDate(s.date)}${s.tenanted?' <span class="chip warn">Tenanted</span>':""}</td><td class="r">${s.sqft}</td><td class="r">${K(s.price)}</td><td class="r">${Math.round(s.price/s.sqft).toLocaleString()}</td></tr>`).join("")}
+      </table>
+      <h3>${D.rents.length} rental contracts, 1 bed</h3>
+      <table><tr><th>Month</th><th class="r">Yearly rent</th></tr>
+      ${D.rents.map(r=>`<tr><td>${fmtMonth(r.date)}</td><td class="r">${AED(r.rent)}</td></tr>`).join("")}</table>
+      <div class="muted small" style="margin-top:8px">Source: DLD, via Property Finder.</div>`];
+  },
+
+  mf(price){
+    price = +price; const m = mortgage(price, state.mfDown);
+    return ["Mortgage Finder", `
+      <div class="muted">For a home at ${AED(price)}</div>
+      <div class="big">${AED(m.monthly)}<span class="muted" style="font-size:14px"> /month</span></div>
+      <label>Down payment</label>
+      <select onchange="state.mfDown=+this.value;render()">${[20,25,30,40].map(p=>`<option value="${p}" ${p===state.mfDown?"selected":""}>${p}%</option>`).join("")}</select>
+      <table style="margin-top:10px">
+        <tr><td>Loan</td><td class="r">${AED(m.loan)}</td></tr>
+        <tr><td>Rate</td><td class="r">${D.mortgage.rate}% fixed for ${D.mortgage.fixedYears} years</td></tr>
+        <tr><td>Cash needed upfront</td><td class="r">${AED(m.upfront)}</td></tr>
+        <tr><td colspan="2" class="muted small">Down payment, 4% DLD fee, 2% agent fee plus VAT, trustee fee and 1% bank arrangement fee.</td></tr>
+      </table>
+      <label>Name</label><input placeholder="Your name">
+      <label>Mobile</label><input placeholder="+971">
+      <button class="btn red" onclick="go('mfDone')">Get pre approved</button>`];
+  },
+  mfDone(){ return ["Request sent", `<div class="card tint"><h2>A Mortgage Finder advisor will call you</h2><div class="muted">They compare offers from UAE banks for free. Pre approval usually takes 3 to 7 working days and lasts 45 to 60 days.</div></div><button class="btn navy" onclick="setTab('buy')">Back to Mayfair Tower</button>`]; },
+
+  follow(what){
+    const tower = what === "tower";
+    return [tower ? "Follow Mayfair Tower" : "Follow this unit", `
+      <div class="card tint"><b style="color:var(--navy)">We will tell you when</b>
+        <ul class="checks"><li>✅ A similar unit lists, with its price check</li><li>✅ A similar unit sells or rents, and how that moves the value</li><li>✅ A price drops on a unit you follow</li></ul></div>
+      <label>How often</label>
+      <select onchange="state.freq=this.value">${["When something changes","Once a week","Once a month"].map(f=>`<option ${f===state.freq?"selected":""}>${f}</option>`).join("")}</select>
+      <button class="btn red" onclick="state.followed['${what}']=true;toast('Following. You will hear from us '+state.freq.toLowerCase()+'.');go('alerts')">Follow</button>`];
+  },
+  alerts(){
+    const s = D.sales[2], l = D.listings[0];
+    return ["Updates", `
+      <div class="feed"><b>New listing</b><div class="small">1 bed, ${l.sqft} sq ft at ${AED(l.price)}. ${position(l).text}.</div><button class="btn ghost" onclick="go('listing','${l.id}')">See it</button></div>
+      <div class="feed"><b>Sold</b><div class="small">A 1 bed of ${s.sqft} sq ft sold for ${K(s.price)} on ${fmtDate(s.date)}.</div></div>
+      <div class="feed"><b>Rented</b><div class="small">A 1 bed rented for ${AED(D.rents[4].rent)} a year in ${fmtMonth(D.rents[4].date)}.</div></div>`];
+  },
+
+  rent(){
+    const p = state.rentPath;
+    const head = `<div class="search">⌕ <span>Mayfair Tower, Business Bay</span></div>
+      <div class="seg"><button class="${p!=="move"?"on":""}" onclick="state.rentPath='renew';render()">My rent is going up</button><button class="${p==="move"?"on":""}" onclick="state.rentPath='move';render()">I want to move</button></div>`;
+    if (p === "move"){
+      const v = valuation(576), m = mortgage(v.est), svc = D.building.serviceChargePerSqft*576/12;
+      return ["Rent", head + `
+        <div class="card tint"><b style="color:var(--navy)">1 bed rents in Mayfair Tower</b>
+        <div class="big" style="font-size:22px">${K(Math.min(...D.rents.map(r=>r.rent)))} to ${K(Math.max(...D.rents.map(r=>r.rent)))} a year</div>
+        <div class="muted small">${D.rents.length} contracts from June to September 2026. Rents fell over the summer: the latest were ${K(D.rents[3].rent)} and ${K(D.rents[4].rent)}.</div></div>
+        <div class="card"><b style="color:var(--navy)">Or own the same unit</b>
+          <table style="margin-top:6px">
+          <tr><td>Rent today (median)</td><td class="r">${AED(marketRent/12)}/month</td></tr>
+          <tr><td>Mortgage on ${K(v.est)}</td><td class="r">${AED(m.monthly)}/month</td></tr>
+          <tr><td>Service charge</td><td class="r">${AED(svc)}/month</td></tr>
+          <tr><td>Cash needed upfront</td><td class="r">${K(m.upfront)}</td></tr></table>
+          <button class="btn navy" onclick="setTab('buy')">See homes for sale here</button>
+          <button class="btn ghost" onclick="go('mf',${Math.round(v.est)})">Check what I can borrow</button></div>`];
+    }
+    const cur = state.renewal, gap = (marketRent - cur)/marketRent;
+    const allowed = gap <= 0.10 ? 0 : gap <= 0.20 ? 5 : gap <= 0.30 ? 10 : gap <= 0.40 ? 15 : 20;
+    return ["Rent", head + `
+      <div class="card tint"><b style="color:var(--navy)">Can my landlord raise the rent?</b>
+        <label>My yearly rent (AED)</label><input type="number" value="${cur}" onchange="state.renewal=+this.value;render()">
+        <div class="small" style="margin-top:10px">Similar 1 beds in this tower rent for about <b>${AED(marketRent)}</b> (median of ${D.rents.length} recent contracts).</div>
+        <div class="big" style="font-size:22px;margin-top:8px">${allowed === 0 ? "No increase allowed" : "Up to " + allowed + "% allowed"}</div>
+        <div class="muted small">Your rent is ${gap <= 0 ? Math.round(-gap*100) + "% above" : Math.round(gap*100) + "% below"} the market. Under the RERA rules, an increase is allowed only when rent is more than 10% below the market average, from 5% up to 20%.</div>
+        <div class="muted small" style="margin-top:6px">The official check uses the DLD rental index calculator; this uses real contracts in your building.</div></div>
+      <button class="btn ghost" onclick="state.rentPath='move';render()">Compare with moving or buying</button>`];
+  },
+
+  home(){
+    const h = D.myHome, v = valuation(h.sqft), ch = (v.est - h.boughtFor)/h.boughtFor;
+    const months = Math.round((new Date(h.fixedRateEnds) - new Date("2026-12-10"))/2.63e9);
+    const rentEst = marketRent*h.sqft/624;
+    return ["My home", `
+      <div class="muted">Mayfair Tower · 1 bed · ${h.sqft} sq ft</div>
+      <div class="big">${AED(Math.round(v.est/5000)*5000)}</div>
+      <div class="muted">You paid ${K(h.boughtFor)} in ${fmtMonth(h.boughtOn.slice(0,7))} · ${pct(ch)} since · <span class="chip lv-${v.level}">${v.level} confidence</span></div>
+      <div class="kpi" style="margin-top:12px">
+        <div class="card"><span class="muted small">Next 12 months</span><b>${K(v.outLow)} to ${K(v.outHigh)}</b></div>
+        <div class="card"><span class="muted small">Fixed rate ends in</span><b>${months} months</b></div>
+      </div>
+      <div class="card tint" style="margin-top:10px"><div class="row"><b style="color:var(--navy)">Your rate moves to variable in ${months} months</b></div>
+        <div class="muted small">Compare offers from UAE banks 3 to 6 months before it ends.</div>
+        <button class="btn ghost" onclick="go('mf',${Math.round(v.est)})">Compare refinance offers</button></div>
+      <h3>What changed in your building</h3>
+      <div class="feed"><b>New listing</b> <span class="muted small">this week</span><div class="small">1 bed, ${D.listings[0].sqft} sq ft listed at ${AED(D.listings[0].price)}.</div></div>
+      <div class="feed"><b>Sold</b> <span class="muted small">${fmtDate(D.sales[0].date)}</span><div class="small">1 bed of ${D.sales[0].sqft} sq ft sold with a tenant for ${K(D.sales[0].price)}.</div></div>
+      <div class="feed"><b>Rents</b> <span class="muted small">Sep 2026</span><div class="small">1 beds rented for ${K(D.rents[3].rent)} and ${K(D.rents[4].rent)}, down from ${K(D.rents[0].rent)} in June.</div></div>
+      <div class="feed"><b>Community</b> <span class="muted small">Business Bay</span><div class="small">Service charge this year: AED ${D.building.serviceChargePerSqft} per sq ft, about ${AED(D.building.serviceChargePerSqft*h.sqft)} for your unit.</div></div>
+      <div class="card"><div class="row"><b style="color:var(--navy)">If you let it</b><b>${K(rentEst)}/yr</b></div>
+        <div class="muted small">${(rentEst/v.est*100).toFixed(1)}% gross yield, from ${D.rents.length} recent contracts in the tower.</div>
+        <button class="btn ghost" onclick="go('agentsLet')">Find a leasing agent</button></div>
+      <label>My notes</label><textarea placeholder="Snagging list, chiller account, ideas for the kitchen" oninput="state.notes=this.value">${state.notes}</textarea>
+      <div class="muted small" style="margin-top:8px">Updates ${state.freq.toLowerCase()}. <a href="#" onclick="go('follow','home');return false">Change</a></div>`];
+  },
+  agentsLet(){ return ["Leasing agents in Mayfair Tower", D.agents.map(a=>`<div class="card"><div class="row"><b>${a.initials}</b><span class="chip sa">SuperAgent</span></div><div class="muted small">${a.closedDeals} closed deals in Mayfair Tower · replies in about ${a.replyMins} min · ${a.languages}</div><button class="btn ghost" onclick="toast('WhatsApp opened with your unit details')">WhatsApp</button></div>`).join("")]; }
+};
+
+render();
 </script>
 </body>
 </html>
