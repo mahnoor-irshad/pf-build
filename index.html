@@ -51,7 +51,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;color:var(--text);background:#111;
 .conf{margin-top:10px;border-radius:12px;padding:1px;background:var(--ai);cursor:pointer}
 .conf .in{background:#16161A;border-radius:11px;padding:9px 10px;display:flex;align-items:center;gap:10px}
 .gap{font-weight:800;font-size:14px;white-space:nowrap}
-.gap.good{color:var(--green)}.gap.warn{color:var(--amber)}.gap.bad{color:var(--rose)}
+.gap.good{color:var(--green)}.gap.warn{color:var(--amber)}.gap.bad{color:var(--rose)}.gap.thin{color:var(--muted)}
 .gap small{display:block;color:var(--muted);font-weight:500;font-size:11px}
 .dots{display:flex;gap:8px;margin-left:auto}.why{font-size:12px;font-weight:600;color:#C9B8FF;white-space:nowrap}
 .dot{display:flex;flex-direction:column;align-items:center;font-size:10px;color:var(--muted);gap:3px}
@@ -111,7 +111,7 @@ body{font:15px/1.4 Inter,system-ui,sans-serif;color:var(--text);background:#111;
 .aib{border-radius:18px;padding:1.5px;background:var(--ai);margin-top:12px}
 .aib .in{border-radius:17px;padding:14px;background:radial-gradient(120% 90% at 100% 0%,rgba(155,123,255,.25),transparent 55%),#121216}
 .aib .hl{font-size:22px;font-weight:800;margin:6px 0 2px}
-.aib .hl.bad{color:var(--rose)}.aib .hl.good{color:var(--green)}.aib .hl.warn{color:var(--amber)}
+.aib .hl.thin{color:#C9C9D6;font-size:19px}.aib .hl.bad{color:var(--rose)}.aib .hl.good{color:var(--green)}.aib .hl.warn{color:var(--amber)}
 .aib p{margin:8px 0 0;font-size:13px;line-height:1.5;color:#D8D8E0}
 .band .t.me{color:#fff;font-weight:700}
 .trio{display:flex;gap:8px;margin-top:12px}
@@ -286,6 +286,13 @@ textarea.inp{min-height:80px;resize:vertical}
 .rtg{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1C1C22;border-radius:12px;padding:10px 12px;margin-top:8px;cursor:pointer;border:1px solid #2E2E36}
 .rtg:active{transform:scale(.98)}
 
+/* trust chips under the price check */
+.trust{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tchip{display:inline-flex;align-items:center;gap:6px;background:#1E1E23;border:1px solid #3A3A44;border-radius:999px;padding:5px 8px 5px 10px;font-size:12px;color:var(--muted);cursor:pointer;transition:transform .15s ease}
+.tchip:active{transform:scale(.96)}.tchip:hover{border-color:#C9B8FF}
+.tchip em{font-style:normal;color:#C9B8FF;font-weight:700;margin-left:2px}
+.tchip i{width:7px;height:7px;border-radius:50%}
+
 /* PF features for renters */
 .rvb{background:var(--card);border-radius:18px;padding:14px;margin-top:12px}
 .rvb .verdict{text-align:center;font-size:20px;font-weight:800}
@@ -329,6 +336,7 @@ function valuation(sqft){
 }
 function gap(l){
   const v = valuation(l.sqft), d = (l.price - v.est)/v.est, p = Math.round(Math.abs(d)*100);
+  if (v.level === "Low") return { d, cls:"thin", big:"Few sales", small:"too few to judge the price" };
   if (d > 0.10) return { d, cls:"bad", big:`${p}% above`, small:"similar sales" };
   if (d < -0.10) return { d, cls:"warn", big:`${p}% below`, small:"similar sales" };
   return { d, cls:"good", big:"Fair price", small:"within 10% of sales" };
@@ -340,7 +348,7 @@ function listingScore(l){
     { ok:l.verified, label:"Verified by Property Finder", val:l.verified ? "Checked" : "Not verified" },
     { ok:true, label:"DLD permit active for this unit", val:"Active" },
     { ok:!l.photoReused, label:"Photos used only on this listing", val:l.photoReused ? "Also on another listing" : "Unique" },
-    { ok:Math.abs(g.d) <= 0.10, label:"Price within 10% of similar sales", val:(g.d>0?"+":"")+Math.round(g.d*100)+"%" }
+    { ok:g.cls === "thin" ? null : Math.abs(g.d) <= 0.10, label:"Price within 10% of similar sales", val:g.cls === "thin" ? "Too few sales" : (g.d>0?"+":"")+Math.round(g.d*100)+"%" }
   ];
   const n = checks.filter(c=>c.ok).length;
   return { level: n === 4 ? "High" : n === 3 ? "Medium" : "Low", checks, n };
@@ -380,11 +388,11 @@ function bandBar(v){
     <div class="lo">${K(lo)}</div><div class="hi">${K(hi)}</div></div>`;
 }
 function confStrip(l){
-  const g = gap(l), p = valuation(l.sqft).level, ls = listingScore(l).level, as = agentScore(l).level;
-  const d = (name, lv) => `<div class="dot"><i style="--w:${LV[lv].w};--c:${LV[lv].c}"></i>${name}</div>`;
-  return `<div class="conf" onclick="event.stopPropagation();openConf('${l.id}')"><div class="in">
-    <div class="gap ${g.cls}">${g.big}<small>${g.small}</small></div>
-    <div class="dots">${d("Price",p)}${d("Listing",ls)}${d("Agent",as)}</div><span class="why">Why ›</span></div></div>`;
+  const g = gap(l), ls = listingScore(l).level, as = agentScore(l).level, n = valuation(l.sqft).comps.length;
+  const chip = (name, lv, f) => `<span class="tchip" role="button" onclick="event.stopPropagation();openConf('${l.id}','${f}')"><i style="background:${lv ? LV[lv].c : "#666"}"></i>${name} <b style="color:${lv ? LV[lv].c : "var(--muted)"}">${lv || "Not rated"}</b><em>›</em></span>`;
+  return `<div class="conf" onclick="event.stopPropagation();openConf('${l.id}','price')"><div class="in">
+    <div class="gap ${g.cls}">${g.big}<small>vs PropWorth estimate · ${n} ${n===1?"sale":"sales"}</small></div><span class="why" style="margin-left:auto">Why ›</span></div></div>
+    <div class="trust"><span class="sub" style="font-size:12px">Checks</span>${chip("Listing",ls,"listing")}${chip("Agent",as === "Low" ? null : as,"agent")}</div>`;
 }
 const IMG = {L1:"L1",L2:"L2",L3:"L3",L4:"L4",L5:"L5",L6:"L6",L7:"L7",L8:"L8",R1:"R1",R2:"X3",R3:"X6"};
 const pic = id => IMG[id] ? `pic" style="background:url(img/${IMG[id]}.jpg)` : "";
@@ -427,18 +435,35 @@ function meter(title, lv, sub, checks, rule, more){
     ${checks.map(c=>`<div class="ck"><span class="${c.ok===null?"q":c.ok?"y":"n"}">${c.ok===null?"–":c.ok?"✓":"✕"}</span><span style="flex:1">${c.label}</span><b>${c.val}</b></div>`).join("")}
     <div class="rule">${rule}</div></details></div>`;
 }
-function openConf(id){
+function openConf(id, focus){
   const l = D.listings.find(x=>x.id===id), v = valuation(l.sqft), ls = listingScore(l), as = agentScore(l), g = gap(l);
-  $("#sheetBody").innerHTML = `
+  const open = list => list.map(c=>`<div class="ck"><span class="${c.ok===null?"q":c.ok?"y":"n"}">${c.ok===null?"–":c.ok?"✓":"✕"}</span><span style="flex:1">${c.label}</span><b>${c.val}</b></div>`).join("");
+  const price = `<div class="meter"><div class="top"><span>Price</span><span class="gap ${g.cls}" style="font-size:14px">${g.big}</span></div>
+      <div class="sub" style="margin-top:6px">PropWorth estimate <b style="color:var(--text)">${K(v.est)}</b>, range ${K(v.low)} – ${K(v.high)} · <span class="pill ${v.level}" style="padding:1px 8px">${v.level} confidence</span></div>
+      <div class="sub" style="font-size:12px;margin-top:4px">${v.level === "Low" ? "Too few similar sales to judge the price." : "Fair within 10% of the estimate."} Confidence is High with 8 or more similar sales, Medium with 4 to 7, Low with 3 or fewer.</div>
+      ${focus==="price" ? `<div style="margin-top:8px">${v.comps.map(s=>`<div class="ck"><span class="y">✓</span><span style="flex:1">${fmtDate(s.date)} · ${s.sqft} sq ft${s.tenanted?" · tenanted":""}</span><b>${K(s.price)}</b></div>`).join("")}</div>`
+        : `<details><summary>See the ${v.comps.length} sales <span class="chev">⌄</span></summary>${v.comps.map(s=>`<div class="ck"><span class="y">✓</span><span style="flex:1">${fmtDate(s.date)} · ${s.sqft} sq ft${s.tenanted?" · tenanted":""}</span><b>${K(s.price)}</b></div>`).join("")}</details>`}
+      <div class="link" style="margin-top:8px" onclick="go('pw',{sqft:${l.sqft},from:'listing',id:'${l.id}'})">See the full PropWorth valuation <span>›</span></div></div>`;
+  const listing = focus==="listing" ? `<div class="meter"><div class="top"><span>Listing</span><span class="pill ${ls.level}">${ls.level}</span></div>
+      <div class="bar10"><i style="width:${LV[ls.level].w};background:${LV[ls.level].c}"></i></div><div class="sub"><b style="color:var(--text)">${ls.n} of 4 checks passed</b></div>${open(ls.checks)}<div class="rule">High when all 4 pass, Medium with 3, Low with 2 or fewer.</div></div>`
+    : meter("Listing", ls.level, `<b style="color:var(--text)">${ls.n} of 4 checks passed</b>`, ls.checks, "High when all 4 pass, Medium with 3, Low with 2 or fewer.", "See the checks");
+  const agentSub = `<b style="color:var(--text)">${as.n} of 4 checks passed</b> · ${as.a ? "SuperAgent " + as.a.initials : "not a SuperAgent"}`;
+  const agent = focus==="agent" ? `<div class="meter"><div class="top"><span>Agent</span><span class="pill ${as.level}">${as.level === "Low" ? "Not yet rated" : as.level}</span></div>
+      <div class="bar10"><i style="width:${LV[as.level].w};background:${LV[as.level].c}"></i></div><div class="sub">${agentSub}</div>${open(as.checks)}<div class="rule">High with 3 or more, Medium with 2. Agents with fewer checks show as not yet rated.</div></div>`
+    : meter("Agent", as.level, agentSub, as.checks, "High with 3 or more, Medium with 2, Low with 1 or none.", "See the checks");
+  const titles = {price:"Is the price fair?", listing:"Is the listing real?", agent:"Is the agent reliable?"};
+  $("#sheetBody").innerHTML = focus ? `
+    <div class="shd"><b>${titles[focus]}</b><span class="x" onclick="closeSheet()">✕</span></div>
+    <div class="sub">${AED(l.price)} · 1 bed · ${l.sqft} sq ft · Mayfair Tower</div>
+    ${focus==="price" ? price : focus==="listing" ? listing : agent}
+    <div class="link" onclick="openConf('${l.id}')">See all three checks <span>›</span></div>
+    ${focus==="price" ? `<div class="sub" style="margin-top:12px;font-size:11px">Sales from DLD via Property Finder Transactions. An estimate, not an official valuation.</div>` : ""}`
+  : `
     <span class="spark">${I.spark} How we checked this listing</span>
     <h4>${AED(l.price)}</h4>
     <div class="sub">1 bed · ${l.sqft} sq ft · Mayfair Tower · ${l.title}</div>
-    <div class="sub" style="margin-top:8px">We check three things before you call: is the price fair, is the listing real, and is the agent reliable.</div>
-    ${meter("Price", v.level, `<b style="color:var(--text)">${g.big} ${g.small}</b> · estimate ${K(v.est)}`,
-      v.comps.map(s=>({ok:true,label:`${fmtDate(s.date)} · ${s.sqft} sq ft${s.tenanted?" · tenanted":""}`,val:K(s.price)})),
-      "High with 8 or more similar sales in 12 months, Medium with 4 to 7, Low with 3 or fewer.", `See the ${v.comps.length} sales`)}
-    ${meter("Listing", ls.level, `<b style="color:var(--text)">${ls.n} of 4 checks passed</b>`, ls.checks, "High when all 4 pass, Medium with 3, Low with 2 or fewer.", "See the checks")}
-    ${meter("Agent", as.level, `<b style="color:var(--text)">${as.n} of 4 checks passed</b> · ${as.a ? "SuperAgent " + as.a.initials : "not a SuperAgent"}`, as.checks, "High with 3 or more, Medium with 2, Low with 1 or none.", "See the checks")}
+    <div class="sub" style="margin-top:8px">We check three things before you call: is the price fair against the PropWorth estimate, is the listing real, and is the agent reliable.</div>
+    ${price}${listing}${agent}
     <div class="sub" style="margin-top:12px">Sales from DLD via Property Finder Transactions. An estimate, not an official valuation.</div>`;
   $("#phone").classList.add("open");
 }
@@ -456,7 +481,8 @@ function mortgage(price, downPct = D.mortgage.downPct){
 function aiLine(l){
   const g = gap(l), v = valuation(l.sqft), a = agentOf(l), feat = l.tags.slice(0,2).join(" and ").toLowerCase();
   const rng = `${K(Math.min(...v.comps.map(s=>s.price)))} to ${K(Math.max(...v.comps.map(s=>s.price)))}`;
-  const head = g.cls === "bad" ? `<b>May have room to negotiate.</b> ${g.big} the ${v.comps.length} similar sales (${rng}); the ${feat} explain part of it.`
+  const head = g.cls === "thin" ? `<b>Too few sales to judge this price.</b> Only ${v.comps.length} similar ${v.comps.length===1?"sale":"sales"} here (${rng})${v.comps.every(c=>c.tenanted) ? ", all sold with tenants" : ""}, so ask the agent for recent offers.`
+    : g.cls === "bad" ? `<b>May have room to negotiate.</b> ${g.big} the ${v.comps.length} similar sales (${rng}); the ${feat} explain part of it.`
     : g.cls === "warn" ? `<b>Priced to sell.</b> ${g.big} the ${v.comps.length} similar sales (${rng}); ask why the seller is moving fast.`
     : `<b>Fairly priced.</b> In line with the ${v.comps.length} similar sales (${rng}).`;
   const ag = a ? ` Agent ${a.initials} replies in ~${a.replyMins} min${a.closedDeals ? ` and has closed ${a.closedDeals} deals here` : ""}.` : " Not a SuperAgent: check reviews before sharing documents.";
@@ -467,7 +493,7 @@ function listingView(id){
   const lsc = listingScore(l), asc = agentScore(l);
   const all = v.comps.map(s=>s.price).concat([v.low, v.high, l.price]);
   const lo = Math.min(...all)*0.96, hi = Math.max(...all)*1.03, x = n => ((n-lo)/(hi-lo)*100).toFixed(1)+"%";
-  const t = (name, lv) => `<div role="button" onclick="openConf('${l.id}')"><b>${name}</b><span style="color:${LV[lv].c}">${lv}</span><i style="--w:${LV[lv].w};--c:${LV[lv].c}"></i></div>`;
+  const t = (name, lv) => `<div role="button" onclick="openConf('${l.id}','${name==="Estimate"?"price":name.toLowerCase()}')"><b>${name}</b><span style="color:${LV[lv].c}">${lv}</span><i style="--w:${LV[lv].w};--c:${LV[lv].c}"></i></div>`;
   const sold = v.comps.slice(0,3), rented = D.rents.slice(-3).reverse();
   return `
   <div class="gal photo ${pic(l.id)}">
@@ -481,14 +507,14 @@ function listingView(id){
   </div>
   <div class="aib"><div class="in">
     <span class="spark">${I.spark} PropWorth AI</span>
-    <div class="hl ${g.cls}">${g.cls==="good" ? `Fair price <span style="font-size:14px;color:var(--muted);font-weight:600">${(g.d>0?"+":"")+Math.round(g.d*100)}% vs estimate</span>` : g.big + " similar sales"}</div>
-    <div class="sub">Fair range for this size <b style="color:#fff">${K(v.low)} – ${K(v.high)}</b></div>
+    <div class="hl ${g.cls}">${g.cls==="good" ? `Fair price <span style="font-size:14px;color:var(--muted);font-weight:600">${(g.d>0?"+":"")+Math.round(g.d*100)}% vs estimate</span>` : g.cls==="thin" ? `Too few sales to judge <span style="font-size:14px;color:var(--muted);font-weight:600">${v.comps.length} similar ${v.comps.length===1?"sale":"sales"}</span>` : g.big + " similar sales"}</div>
+    <div class="sub">${g.cls==="thin" ? "Rough range for this size" : "Fair range for this size"} <b style="color:#fff">${K(v.low)} – ${K(v.high)}</b></div>
     <div class="band"><div class="g" style="left:${x(v.low)};width:calc(${x(v.high)} - ${x(v.low)})"></div>
       ${v.comps.map(s=>`<div class="s" style="left:${x(s.price)};width:9px;height:9px;top:-1px;border-width:2px;margin-left:-4px;background:#C9C9D6"></div>`).join("")}
       <div class="s" style="left:${x(l.price)};background:var(--red)"></div><div class="t me" style="left:${x(l.price)}">This home</div>
       <div class="lo">${K(lo)}</div><div class="hi">${K(hi)}</div></div>
     <div class="row2" style="margin-top:20px"><span class="sub" style="font-size:12px;font-weight:600">Confidence</span><span class="why" style="cursor:pointer" onclick="openConf('${l.id}')">See why ›</span></div>
-    <div class="trio" style="margin-top:6px">${t("Price",v.level)}${t("Listing",lsc.level)}${t("Agent",asc.level)}</div>
+    <div class="trio" style="margin-top:6px">${t("Estimate",v.level)}${t("Listing",lsc.level)}${t("Agent",asc.level)}</div>
     <p>${I.spark} ${aiLine(l)}</p>
     ${g.cls === "bad" ? (() => { const alt = D.listings.filter(x => x.id !== l.id && gap(x).cls !== "bad" && Math.abs(x.sqft-l.sqft)/l.sqft <= 0.15); return alt.length ? `<div class="link" onclick="openAlt('${l.id}')" style="color:var(--green)">${alt.length} similar homes in this tower are priced fairly <span>›</span></div>` : ""; })() : ""}
     <div class="link" onclick="go('pw',{sqft:${l.sqft},from:'listing',id:'${l.id}'})">See the full valuation for this unit <span>›</span></div>
