@@ -293,6 +293,12 @@ textarea.inp{min-height:80px;resize:vertical}
 .tchip em{font-style:normal;color:#C9B8FF;font-weight:700;margin-left:2px}
 .tchip i{width:7px;height:7px;border-radius:50%}
 
+/* focused price sheet */
+.pfh{background:var(--card);border-radius:16px;padding:14px}
+.pcols{display:flex;gap:10px;margin-top:12px}
+.pcols div{flex:1;background:#141418;border-radius:12px;padding:10px}
+.pcols b{display:block;font-size:17px;margin-top:2px}
+
 /* PF features for renters */
 .rvb{background:var(--card);border-radius:18px;padding:14px;margin-top:12px}
 .rvb .verdict{text-align:center;font-size:20px;font-weight:800}
@@ -452,19 +458,39 @@ function openConf(id, focus){
       <div class="bar10"><i style="width:${LV[as.level].w};background:${LV[as.level].c}"></i></div><div class="sub">${agentSub}</div>${open(as.checks)}<div class="rule">High with 3 or more, Medium with 2. Agents with fewer checks show as not yet rated.</div></div>`
     : meter("Agent", as.level, agentSub, as.checks, "High with 3 or more, Medium with 2, Low with 1 or none.", "See the checks");
   const titles = {price:"Is the price fair?", listing:"Is the listing real?", agent:"Is the agent reliable?"};
+  const dp = Math.round(g.d*100);
+  const priceFocus = `
+    <div class="pfh"><div class="gap ${g.cls}" style="font-size:24px">${g.big}</div>
+      <div class="sub" style="margin-top:2px">${g.cls==="thin" ? `Only ${v.comps.length} similar ${v.comps.length===1?"sale":"sales"}, so PropWorth does not judge this price` : `${Math.abs(dp)}% ${dp>=0?"above":"below"} the PropWorth estimate · fair is within 10%`}</div>
+      <div class="pcols"><div><span class="sub">Asking price</span><b>${AED(l.price)}</b></div><div><span class="sub">PropWorth estimate</span><b>${AED(Math.round(v.est/1000)*1000)}</b><span class="sub" style="font-size:12px">${K(v.low)} – ${K(v.high)}</span></div></div>
+      <div style="margin-top:10px"><span class="pill ${v.level}">● ${v.level} confidence</span> <span class="sub" style="font-size:12px">from ${v.comps.length} similar sales</span></div></div>
+    <div class="slab">Similar sales, last 12 months</div>
+    <div class="grp" style="padding:4px 12px">${v.comps.map(s=>`<div class="dl"><span>${fmtDate(s.date)} · ${s.sqft} sq ft${s.tenanted?" · tenanted":""}</span><b>${K(s.price)}</b></div>`).join("")}</div>
+    <div class="sub" style="font-size:12px;margin:8px 2px 0">Confidence is High with 8 or more similar sales, Medium with 4 to 7, Low with 3 or fewer.</div>
+    <button class="btn ai" style="margin-top:14px" onclick="go('pw',{sqft:${l.sqft},from:'listing',id:'${l.id}'})">See the full PropWorth valuation</button>`;
   $("#sheetBody").innerHTML = focus ? `
     <div class="shd"><b>${titles[focus]}</b><span class="x" onclick="closeSheet()">✕</span></div>
-    <div class="sub">${AED(l.price)} · 1 bed · ${l.sqft} sq ft · Mayfair Tower</div>
-    ${focus==="price" ? price : focus==="listing" ? listing : agent}
+    ${focus==="price" ? "" : `<div class="sub">${AED(l.price)} · 1 bed · ${l.sqft} sq ft · Mayfair Tower</div>`}
+    ${focus==="price" ? priceFocus : focus==="listing" ? listing : agent}
     <div class="link" onclick="openConf('${l.id}')">See all three checks <span>›</span></div>
     ${focus==="price" ? `<div class="sub" style="margin-top:12px;font-size:11px">Sales from DLD via Property Finder Transactions. An estimate, not an official valuation.</div>` : ""}`
   : `
-    <span class="spark">${I.spark} How we checked this listing</span>
-    <h4>${AED(l.price)}</h4>
-    <div class="sub">1 bed · ${l.sqft} sq ft · Mayfair Tower · ${l.title}</div>
-    <div class="sub" style="margin-top:8px">We check three things before you call: is the price fair against the PropWorth estimate, is the listing real, and is the agent reliable.</div>
-    ${price}${listing}${agent}
-    <div class="sub" style="margin-top:12px">Sales from DLD via Property Finder Transactions. An estimate, not an official valuation.</div>`;
+    <div class="shd"><b>How we checked this listing</b><span class="x" onclick="closeSheet()">✕</span></div>
+    <div class="sub">${AED(l.price)} · 1 bed · ${l.sqft} sq ft · Mayfair Tower</div>
+    <div class="slab">Price</div>
+    <div class="pfh" style="cursor:pointer" onclick="openConf('${l.id}','price')">
+      <div class="row2"><div class="gap ${g.cls}" style="font-size:20px">${g.big}</div><span class="why">Details ›</span></div>
+      <div class="sub" style="margin-top:2px">${g.cls==="thin" ? `Only ${v.comps.length} similar ${v.comps.length===1?"sale":"sales"}` : `${Math.abs(dp)}% ${dp>=0?"above":"below"} the PropWorth estimate`}</div>
+      <div class="pcols"><div><span class="sub">Asking price</span><b>${AED(l.price)}</b></div><div><span class="sub">PropWorth estimate</span><b>${AED(Math.round(v.est/1000)*1000)}</b></div></div>
+      <div style="margin-top:10px"><span class="pill ${v.level}">● ${v.level} confidence</span> <span class="sub" style="font-size:12px">from ${v.comps.length} similar sales</span></div></div>
+    ${[["Listing","listing",ls,ls.level,`${ls.n} of 4 checks passed`],["Agent","agent",as,as.level==="Low"?null:as.level,`${as.n} of 4 checks passed · ${as.a ? "SuperAgent " + as.a.initials : "not a SuperAgent"}`]].map(([name,f,sc,lv,sum])=>`
+    <div class="slab">${name}</div>
+    <div class="pfh" style="cursor:pointer" onclick="openConf('${l.id}','${f}')">
+      <div class="row2"><span class="pill ${lv || "Low"}" style="${lv ? "" : "background:#2A2A30;color:var(--muted)"}">● ${lv || "Not rated"}</span><span class="why">Details ›</span></div>
+      <div class="sub" style="margin-top:8px"><b style="color:var(--text)">${sum}</b></div>
+      <div class="bar10"><i style="width:${LV[sc.level].w};background:${lv ? LV[sc.level].c : "#666"}"></i></div></div>`).join("")}
+    <button class="btn ai" style="margin-top:16px" onclick="go('pw',{sqft:${l.sqft},from:'listing',id:'${l.id}'})">See the full PropWorth valuation</button>
+    <div class="sub" style="margin-top:12px;font-size:11px">Sales from DLD via Property Finder Transactions. An estimate, not an official valuation.</div>`;
   $("#phone").classList.add("open");
 }
 function closeSheet(){ $("#phone").classList.remove("open"); }
